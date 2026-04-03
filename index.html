@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConvertStudio Pro — Image, Video & File Converter</title>
+<meta name="description" content="Convert images, videos and documents instantly. Supports WEBP, AVIF, JPG, PNG, MP4, HEIC, PDF, DOCX and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c26;--surface3:#242434;
+  --border:#2a2a3d;--border2:#3a3a55;--accent:#6c63ff;--accent2:#8b83ff;
+  --accent-glow:rgba(108,99,255,0.15);--green:#22c55e;--amber:#f59e0b;
+  --red:#ef4444;--text:#f0f0ff;--text2:#a0a0c0;--text3:#6060a0;
+  --radius:12px;--radius-lg:18px;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif}
+.app{max-width:960px;margin:0 auto;padding:24px 20px 60px}
+.header{text-align:center;margin-bottom:36px;padding:32px 0 28px}
+.logo-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-glow);border:1px solid rgba(108,99,255,0.3);border-radius:100px;padding:6px 14px;margin-bottom:18px}
+.logo-badge span{font-size:12px;font-weight:600;letter-spacing:0.08em;color:var(--accent2);text-transform:uppercase}
+.logo-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+h1{font-size:2.2rem;font-weight:700;letter-spacing:-0.02em;color:var(--text);margin-bottom:10px}
+h1 span{background:linear-gradient(135deg,#6c63ff,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{color:var(--text2);font-size:1rem}
+.api-bar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:24px}
+.api-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0;animation:pulse 2s infinite}
+.api-dot.live{background:var(--green)}
+.api-dot.error{background:var(--red);animation:none}
+.api-url{font-size:0.8rem;color:var(--text3);font-family:monospace;flex:1}
+.api-status{font-size:0.75rem;font-weight:600;color:var(--amber)}
+.api-status.live{color:var(--green)}
+.api-status.error{color:var(--red)}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:5px;margin-bottom:28px}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 10px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;color:var(--text2);background:transparent;transition:all 0.2s}
+.tab:hover{color:var(--text);background:var(--surface2)}
+.tab.active{background:var(--accent);color:#fff;box-shadow:0 4px 20px rgba(108,99,255,0.35)}
+.panel{display:none;animation:fadein 0.25s ease}
+.panel.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.drop-zone{border:2px dashed var(--border2);border-radius:var(--radius-lg);padding:48px 32px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;background:var(--surface);margin-bottom:20px}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--accent);background:var(--accent-glow)}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{width:52px;height:52px;margin:0 auto 14px;background:var(--surface3);border-radius:14px;display:flex;align-items:center;justify-content:center}
+.drop-title{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600;margin-bottom:6px}
+.drop-sub{font-size:0.85rem;color:var(--text3)}
+.drop-fmts{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:12px}
+.fmt-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:100px;background:var(--surface3);color:var(--text3);border:1px solid var(--border);letter-spacing:0.04em}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.option-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.option-label{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+select,input[type=number]{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.875rem;padding:7px 10px;outline:none;transition:border-color 0.15s;width:100%}
+select:focus,input[type=number]:focus{border-color:var(--accent)}
+select option{background:var(--surface2)}
+input[type=range]{padding:0;height:5px;-webkit-appearance:none;background:var(--surface3);border:none;cursor:pointer;width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--accent);border-radius:50%;cursor:pointer}
+.range-row{display:flex;align-items:center;gap:10px}
+.range-row input[type=range]{flex:1}
+.range-val{font-size:0.85rem;font-weight:600;color:var(--accent2);min-width:38px;text-align:right}
+.toggle-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.toggle{width:36px;height:20px;background:var(--surface3);border-radius:100px;border:none;cursor:pointer;position:relative;transition:background 0.2s}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;background:#fff;border-radius:50%;transition:transform 0.2s}
+.toggle.on::after{transform:translateX(16px)}
+.toggle-label{font-size:0.85rem;color:var(--text2)}
+.output-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px}
+.output-formats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:10px}
+.fmt-btn{padding:9px 8px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:0.82rem;font-weight:600;color:var(--text2);transition:all 0.15s;text-align:center}
+.fmt-btn:hover{border-color:var(--border2);color:var(--text)}
+.fmt-btn.selected{border-color:var(--accent);background:var(--accent-glow);color:var(--accent2)}
+.queue{margin-bottom:20px}
+.queue-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;animation:fadein 0.2s ease}
+.qi-icon{width:36px;height:36px;border-radius:9px;background:var(--surface3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;font-weight:700;color:var(--accent2);font-family:'Space Grotesk',sans-serif}
+.qi-info{flex:1;min-width:0}
+.qi-name{font-size:0.875rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi-meta{font-size:0.75rem;color:var(--text3);margin-top:2px}
+.qi-status{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.progress-bar{width:80px;height:5px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.4s ease}
+.qi-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:100px}
+.badge-done{background:rgba(34,197,94,0.15);color:var(--green);border:1px solid rgba(34,197,94,0.25)}
+.badge-proc{background:var(--accent-glow);color:var(--accent2);border:1px solid rgba(108,99,255,0.25)}
+.badge-wait{background:var(--surface3);color:var(--text3);border:1px solid var(--border)}
+.badge-err{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.2)}
+.qi-del{background:none;border:none;cursor:pointer;color:var(--text3);padding:4px;border-radius:6px;display:flex;align-items:center;transition:color 0.15s}
+.qi-del:hover{color:var(--red)}
+.action-bar{display:flex;gap:10px}
+.btn-primary{flex:1;padding:13px 20px;background:var(--accent);border:none;border-radius:var(--radius);color:#fff;font-family:'Space Grotesk',sans-serif;font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 20px rgba(108,99,255,0.3)}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 6px 28px rgba(108,99,255,0.45)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-secondary{padding:13px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text2);font-family:'Space Grotesk',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer;transition:all 0.15s}
+.btn-secondary:hover{border-color:var(--border2);color:var(--text)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-val{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--text)}
+.stat-label{font-size:0.78rem;color:var(--text3);margin-top:3px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em}
+.stat-sub{font-size:0.8rem;color:var(--green);font-weight:600;margin-top:2px}
+.section-title{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.download-link{display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);color:var(--green);padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none}
+.download-link:hover{background:rgba(34,197,94,0.2)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 18px;font-size:0.875rem;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,0.4);animation:slidein 0.3s ease;z-index:999;max-width:300px}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.toast.success{border-color:rgba(34,197,94,0.3);color:var(--green)}
+.toast.error{border-color:rgba(239,68,68,0.3);color:var(--red)}
+@media(max-width:600px){
+  .options-grid{grid-template-columns:1fr}
+  h1{font-size:1.6rem}
+  .stats-row{grid-template-columns:repeat(3,1fr)}
+  .stat-val{font-size:1.2rem}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo-badge"><div class="logo-dot"></div><span>ConvertStudio Pro</span></div>
+    <h1>Convert <span>anything.</span> Instantly.</h1>
+    <p class="subtitle">Image · Video · File conversion with compression, resizing &amp; batch processing</p>
+  </div>
+
+  <div class="api-bar">
+    <div class="api-dot" id="api-dot"></div>
+    <span class="api-url">https://convertstudio-pro.onrender.com</span>
+    <span class="api-status" id="api-status">Connecting...</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('image',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Images
+    </button>
+    <button class="tab" onclick="switchTab('video',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Video
+    </button>
+    <button class="tab" onclick="switchTab('file',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Files
+    </button>
+  </div>
+
+  <!-- IMAGE PANEL -->
+  <div class="panel active" id="panel-image">
+    <div class="stats-row">
+      <div class="stat"><div class="stat-val" id="img-count">0</div><div class="stat-label">Queued</div></div>
+      <div class="stat"><div class="stat-val" id="img-done">0</div><div class="stat-label">Converted</div><div class="stat-sub" id="img-savings"></div></div>
+      <div class="stat"><div class="stat-val" id="img-size">—</div><div class="stat-label">Total size</div></div>
+    </div>
+    <div class="drop-zone" id="img-drop">
+      <input type="file" id="img-input" multiple accept="image/*,.heic,.heif,.avif,.webp,.tiff,.bmp,.ico" onchange="addFiles('img',this.files)">
+      <div class="drop-icon"><svg width="22" height="22" fill="none" stroke="#6c63ff" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+      <div class="drop-title">Drop images here or click to browse</div>
+      <div class="drop-sub">JPG, PNG, WEBP, AVIF, HEIC, TIFF, GIF, BMP, SVG and more</div>
+      <div class="drop-fmts"><span class="fmt-pill">JPG</span><span class="fmt-pill">PNG</span><span class="fmt-pill">WEBP</span><span class="fmt-pill">AVIF</span><span class="fmt-pill">HEIC</span><span class="fmt-pill">TIFF</span><span class="fmt-pill">GIF</span><span class="fmt-pill">BMP</span><span class="fmt-pill">SVG</span></div>
+    </div>
+    <div class="output-section">
+      <div class="section-title">Output format</div>
+      <div class="output-formats-grid" id="img-fmt-grid"></div>
+    </div>
+    <div class="options-grid">
+      <div class="option-card">
+        <div class="option-label">Quality / Compression</div>
+        <div class="range-row"><input type="range" id="img-quality" min="10" max="100" value="85" oninput="document.getElementById('img-q-val').textContent=this.value+'%'"><span class="range-val" id="img-q-val">85%</span></div>
+        <div class="toggle-row"><button class="toggle on" id="toggle-strip" onclick="this.classList.toggle('on')"></button><span class="toggle-label">Strip EXIF / GPS metadata</span></div>
+        <div class="toggle-row"><button class="toggle" id="toggle-gray" onclick="this.classList.toggle('on')"></button><span class="toggle-label">Convert to grayscale</span></div>
+      </div>
+      <div class="option-card">
+        <div class="option-label">Resize</div>
+        <div class="two-col">
+          <div><div style="font-size:11px;color:var(--text3);margin-bottom:5px">Width (px)</div><input type="number" id="img-w" placeholder="Auto" min="1" max="8000"></div>
+          <div><div style="font-size:11px;color:var(--text3);margin-bottom:5px">Height (px)</div><input type="number" id="img-h" placeholder="Auto" min="1" max="8000"></div>
+        </div>
+        <div class="toggle-row"><button class="toggle on" id="toggle-ar" onclick="this.classList.toggle('on')"></button><span class="toggle-label">Maintain aspect ratio</span></div>
+      </div>
+    </div>
+    <div class="queue" id="img-queue"></div>
+    <div class="action-bar">
+      <button class="btn-secondary" onclick="clearQueue('img')">Clear all</button>
+      <button class="btn-primary" id="img-btn" onclick="runConvert('img')" disabled>Convert Images</button>
+    </div>
+  </div>
+
+  <!-- VIDEO PANEL -->
+  <div class="panel" id="panel-video">
+    <div class="stats-row">
+      <div class="stat"><div class="stat-val" id="vid-count">0</div><div class="stat-label">Queued</div></div>
+      <div class="stat"><div class="stat-val" id="vid-done">0</div><div class="stat-label">Converted</div></div>
+      <div class="stat"><div class="stat-val" id="vid-size">—</div><div class="stat-label">Total size</div></div>
+    </div>
+    <div class="drop-zone" id="vid-drop">
+      <input type="file" id="vid-input" multiple accept="video/*,.mkv,.avi,.wmv,.flv,.webm" onchange="addFiles('vid',this.files)">
+      <div class="drop-icon"><svg width="22" height="22" fill="none" stroke="#6c63ff" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+      <div class="drop-title">Drop video files here or click to browse</div>
+      <div class="drop-sub">MP4, MOV, AVI, MKV, WebM, FLV, WMV, 3GP and more</div>
+      <div class="drop-fmts"><span class="fmt-pill">MP4</span><span class="fmt-pill">MOV</span><span class="fmt-pill">MKV</span><span class="fmt-pill">WEBM</span><span class="fmt-pill">AVI</span><span class="fmt-pill">FLV</span><span class="fmt-pill">WMV</span><span class="fmt-pill">3GP</span></div>
+    </div>
+    <div class="output-section">
+      <div class="section-title">Output format</div>
+      <div class="output-formats-grid" id="vid-fmt-grid"></div>
+    </div>
+    <div class="options-grid">
+      <div class="option-card">
+        <div class="option-label">Video codec</div>
+        <select id="vid-codec">
+          <option value="h264">H.264 / AVC (universal)</option>
+          <option value="h265">H.265 / HEVC (better compression)</option>
+          <option value="av1">AV1 (next-gen, smallest)</option>
+          <option value="vp9">VP9 (open source)</option>
+          <option value="copy">Stream copy (no re-encode)</option>
+        </select>
+      </div>
+      <div class="option-card">
+        <div class="option-label">Resolution</div>
+        <select id="vid-res">
+          <option value="original">Keep original</option>
+          <option value="1920x1080">1080p — 1920×1080</option>
+          <option value="1280x720">720p — 1280×720</option>
+          <option value="854x480">480p — 854×480</option>
+          <option value="640x360">360p — 640×360</option>
+        </select>
+      </div>
+      <div class="option-card">
+        <div class="option-label">Quality (CRF — lower = better)</div>
+        <div class="range-row"><input type="range" id="vid-crf" min="0" max="51" value="23" oninput="document.getElementById('vid-crf-val').textContent=this.value"><span class="range-val" id="vid-crf-val">23</span></div>
+      </div>
+      <div class="option-card">
+        <div class="option-label">Audio codec</div>
+        <select id="vid-audio">
+          <option value="aac">AAC (recommended)</option>
+          <option value="mp3">MP3</option>
+          <option value="opus">Opus (WebM)</option>
+          <option value="none">Remove audio</option>
+          <option value="copy">Stream copy</option>
+        </select>
+      </div>
+    </div>
+    <div class="queue" id="vid-queue"></div>
+    <div class="action-bar">
+      <button class="btn-secondary" onclick="clearQueue('vid')">Clear all</button>
+      <button class="btn-primary" id="vid-btn" onclick="runConvert('vid')" disabled>Convert Videos</button>
+    </div>
+  </div>
+
+  <!-- FILE PANEL -->
+  <div class="panel" id="panel-file">
+    <div class="stats-row">
+      <div class="stat"><div class="stat-val" id="file-count">0</div><div class="stat-label">Queued</div></div>
+      <div class="stat"><div class="stat-val" id="file-done">0</div><div class="stat-label">Converted</div></div>
+      <div class="stat"><div class="stat-val" id="file-size">—</div><div class="stat-label">Total size</div></div>
+    </div>
+    <div class="drop-zone" id="file-drop">
+      <input type="file" id="file-input" multiple onchange="addFiles('file',this.files)">
+      <div class="drop-icon"><svg width="22" height="22" fill="none" stroke="#6c63ff" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+      <div class="drop-title">Drop documents or data files</div>
+      <div class="drop-sub">PDF, DOCX, XLSX, CSV, JSON, XML, Markdown, HTML and more</div>
+      <div class="drop-fmts"><span class="fmt-pill">PDF</span><span class="fmt-pill">DOCX</span><span class="fmt-pill">XLSX</span><span class="fmt-pill">CSV</span><span class="fmt-pill">JSON</span><span class="fmt-pill">XML</span><span class="fmt-pill">MD</span><span class="fmt-pill">HTML</span></div>
+    </div>
+    <div class="output-section">
+      <div class="section-title">Output format — auto-detected by file type</div>
+      <div id="file-fmt-map" style="margin-top:10px;color:var(--text3);font-size:0.85rem">Add files to see conversion options</div>
+    </div>
+    <div class="options-grid">
+      <div class="option-card">
+        <div class="option-label">Document options</div>
+        <div class="toggle-row"><button class="toggle on" onclick="this.classList.toggle('on')"></button><span class="toggle-label">Embed fonts (PDF output)</span></div>
+        <div class="toggle-row"><button class="toggle on" onclick="this.classList.toggle('on')"></button><span class="toggle-label">OCR scanned PDFs</span></div>
+      </div>
+      <div class="option-card">
+        <div class="option-label">Data file options</div>
+        <div class="toggle-row"><button class="toggle on" onclick="this.classList.toggle('on')"></button><span class="toggle-label">Include headers (CSV)</span></div>
+        <div class="toggle-row"><button class="toggle" id="toggle-pretty" onclick="this.classList.toggle('on')"></button><span class="toggle-label">Pretty print JSON / XML</span></div>
+        <div style="margin-top:10px">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">CSV delimiter</div>
+          <select id="file-delim"><option value=",">Comma (,)</option><option value=";">Semicolon (;)</option><option value="\t">Tab</option><option value="|">Pipe (|)</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="queue" id="file-queue"></div>
+    <div class="action-bar">
+      <button class="btn-secondary" onclick="clearQueue('file')">Clear all</button>
+      <button class="btn-primary" id="file-btn" onclick="runConvert('file')" disabled>Convert Files</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'https://convertstudio-pro.onrender.com';
+const imgFmts = ['WEBP','AVIF','JPG','PNG','TIFF','GIF','BMP','ICO'];
+const vidFmts = ['MP4','MOV','MKV','WEBM','AVI','FLV','3GP'];
+const fileConvMap = {
+  pdf:['DOCX','TXT','HTML'],docx:['PDF','HTML','TXT','RTF'],
+  xlsx:['CSV','JSON','PDF'],xls:['CSV','JSON','XLSX'],
+  csv:['JSON','XLSX','HTML','XML'],json:['CSV','XML','XLSX','YAML'],
+  xml:['JSON','CSV','HTML'],md:['HTML','PDF','DOCX'],
+  html:['PDF','MD','TXT'],txt:['PDF','HTML','DOCX'],
+  pptx:['PDF'],odt:['DOCX','PDF'],rtf:['DOCX','PDF'],epub:['PDF','DOCX','HTML']
+};
+const queues = {img:[],vid:[],file:[]};
+const selFmt = {img:'WEBP',vid:'MP4',file:{}};
+
+async function checkHealth() {
+  const dot = document.getElementById('api-dot');
+  const status = document.getElementById('api-status');
+  try {
+    const res = await fetch(`${API}/api/health`);
+    const data = await res.json();
+    dot.className = 'api-dot live';
+    status.textContent = `● Live — FFmpeg ${(data.checks.ffmpeg||'').split('-')[0]}`;
+    status.className = 'api-status live';
+  } catch(e) {
+    dot.className = 'api-dot error';
+    status.textContent = 'Offline — Render may be waking up (wait 30s)';
+    status.className = 'api-status error';
+    setTimeout(checkHealth, 15000);
+  }
+}
+checkHealth();
+
+function buildFmtGrid(id, fmts, type) {
+  const g = document.getElementById(id);
+  g.innerHTML = '';
+  fmts.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'fmt-btn' + (selFmt[type]===f?' selected':'');
+    b.textContent = f;
+    b.onclick = () => { selFmt[type]=f; buildFmtGrid(id,fmts,type); };
+    g.appendChild(b);
+  });
+}
+buildFmtGrid('img-fmt-grid',imgFmts,'img');
+buildFmtGrid('vid-fmt-grid',vidFmts,'vid');
+
+function switchTab(t,el) {
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+t).classList.add('active');
+}
+
+function formatBytes(b) {
+  if(b<1024) return b+'B';
+  if(b<1048576) return (b/1024).toFixed(1)+'KB';
+  return (b/1048576).toFixed(2)+'MB';
+}
+
+function updateStats(type) {
+  const q = queues[type];
+  const total = q.reduce((a,x)=>a+x.size,0);
+  const done = q.filter(x=>x.status==='done').length;
+  document.getElementById(type+'-count').textContent = q.length;
+  document.getElementById(type+'-done').textContent = done;
+  document.getElementById(type+'-size').textContent = q.length?formatBytes(total):'—';
+  const btn = document.getElementById(type+'-btn');
+  if(btn) btn.disabled = q.length===0;
+}
+
+function addFiles(type,files) {
+  Array.from(files).forEach(f => {
+    const ext = f.name.split('.').pop().toLowerCase();
+    let target = null;
+    if(type==='file') {
+      const opts = fileConvMap[ext]||['PDF'];
+      target = selFmt.file[ext] || opts[0];
+      selFmt.file[ext] = target;
+    }
+    queues[type].push({name:f.name,size:f.size,file:f,status:'waiting',progress:0,targetFmt:target});
+  });
+  if(type==='file') updateFileMap();
+  renderQueue(type);
+}
+
+function updateFileMap() {
+  const el = document.getElementById('file-fmt-map');
+  if(!queues.file.length){el.innerHTML='<div style="color:var(--text3);font-size:0.85rem">Add files to see conversion options</div>';return;}
+  const exts = [...new Set(queues.file.map(f=>f.name.split('.').pop().toLowerCase()))];
+  el.innerHTML = exts.map(ext => {
+    const opts = fileConvMap[ext]||['PDF','TXT'];
+    return `<div style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:600">.${ext.toUpperCase()} →</div>
+      <div class="output-formats-grid" style="grid-template-columns:repeat(auto-fill,minmax(70px,1fr))">
+        ${opts.map(o=>`<button class="fmt-btn${selFmt.file[ext]===o?' selected':''}" onclick="setFileFmt('${ext}','${o}')">${o}</button>`).join('')}
+      </div></div>`;
+  }).join('');
+}
+
+function setFileFmt(ext,fmt) {
+  selFmt.file[ext]=fmt;
+  queues.file.forEach(item=>{if(item.name.split('.').pop().toLowerCase()===ext)item.targetFmt=fmt;});
+  updateFileMap(); renderQueue('file');
+}
+
+function removeItem(type,i){queues[type].splice(i,1);if(type==='file')updateFileMap();renderQueue(type);}
+function clearQueue(type){queues[type]=[];if(type==='file')updateFileMap();renderQueue(type);}
+
+function renderQueue(type) {
+  const el = document.getElementById(type+'-queue');
+  el.innerHTML='';
+  queues[type].forEach((item,i) => {
+    const d = document.createElement('div');
+    d.className='queue-item';
+    const ext = item.name.split('.').pop().toUpperCase();
+    const progress = item.status==='done'?100:item.status==='processing'?60:0;
+    const badge = item.status==='done'
+      ? `<a class="download-link" href="${API}${item.downloadUrl}" target="_blank">↓ Download</a>`
+      : item.status==='processing'?'<span class="qi-badge badge-proc">Converting...</span>'
+      : item.status==='error'?`<span class="qi-badge badge-err" title="${item.error||''}">Error</span>`
+      : '<span class="qi-badge badge-wait">Waiting</span>';
+    d.innerHTML=`
+      <div class="qi-icon">${ext.slice(0,3)}</div>
+      <div class="qi-info">
+        <div class="qi-name">${item.name}</div>
+        <div class="qi-meta">${formatBytes(item.size)} → ${item.targetFmt||selFmt[type]||'auto'}${item.savings?' · saved '+item.savings:''}</div>
+      </div>
+      <div class="qi-status">
+        <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+        ${badge}
+        <button class="qi-del" onclick="removeItem('${type}',${i})">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>`;
+    el.appendChild(d);
+  });
+  updateStats(type);
+}
+
+function showToast(msg,type='success') {
+  const existing=document.querySelector('.toast');
+  if(existing)existing.remove();
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),4500);
+}
+
+async function runConvert(type) {
+  const q=queues[type];
+  if(!q.length)return;
+  const btn=document.getElementById(type+'-btn');
+  btn.disabled=true;
+  btn.textContent='Converting...';
+  for(let i=0;i<q.length;i++) {
+    const item=q[i];
+    if(item.status==='done')continue;
+    item.status='processing';
+    renderQueue(type);
+    try {
+      const form=new FormData();
+      form.append('file',item.file);
+      let endpoint;
+      if(type==='img') {
+        endpoint='/api/images/convert';
+        form.append('format',selFmt.img.toLowerCase());
+        form.append('quality',document.getElementById('img-quality').value);
+        form.append('stripMetadata',document.getElementById('toggle-strip').classList.contains('on'));
+        form.append('grayscale',document.getElementById('toggle-gray').classList.contains('on'));
+        form.append('maintainAspectRatio',document.getElementById('toggle-ar').classList.contains('on'));
+        const w=document.getElementById('img-w').value;
+        const h=document.getElementById('img-h').value;
+        if(w)form.append('width',w);
+        if(h)form.append('height',h);
+      } else if(type==='vid') {
+        endpoint='/api/video/convert';
+        form.append('format',selFmt.vid.toLowerCase());
+        form.append('codec',document.getElementById('vid-codec').value);
+        form.append('crf',document.getElementById('vid-crf').value);
+        form.append('resolution',document.getElementById('vid-res').value);
+        form.append('audioCodec',document.getElementById('vid-audio').value);
+      } else {
+        endpoint='/api/files/convert';
+        form.append('outputFormat',(item.targetFmt||'pdf').toLowerCase());
+        form.append('prettyPrint',document.getElementById('toggle-pretty').classList.contains('on'));
+        form.append('delimiter',document.getElementById('file-delim').value);
+      }
+      const res=await fetch(`${API}${endpoint}`,{method:'POST',body:form});
+      const data=await res.json();
+      if(data.success) {
+        item.status='done';
+        item.downloadUrl=data.downloadUrl;
+        item.savings=data.metadata?.savings||null;
+        renderQueue(type);
+        showToast(`✓ ${item.name} converted!`,'success');
+      } else {
+        throw new Error(data.error||'Conversion failed');
+      }
+    } catch(err) {
+      item.status='error';
+      item.error=err.message;
+      renderQueue(type);
+      showToast(`✗ ${item.name}: ${err.message}`,'error');
+    }
+  }
+  btn.disabled=false;
+  btn.textContent=type==='img'?'Convert Images':type==='vid'?'Convert Videos':'Convert Files';
+}
+
+['img','vid','file'].forEach(type => {
+  const zone=document.getElementById(type+'-drop');
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag');});
+  zone.addEventListener('dragleave',()=>zone.classList.remove('drag'));
+  zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag');if(e.dataTransfer.files.length)addFiles(type,e.dataTransfer.files);});
+});
+</script>
+</body>
+</html>
